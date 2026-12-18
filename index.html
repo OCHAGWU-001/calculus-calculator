@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus Calculator — Integrals & Differential Equations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1000px 600px at 15% 0%,#312e81,transparent),radial-gradient(900px 500px at 90% 100%,#0f766e,transparent),#0b1020;color:#eef2ff;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:36px 20px 60px}
+.badge{display:inline-block;background:#facc15;color:#111827;font-weight:800;padding:6px 12px;border-radius:999px;font-size:13px}
+h1{font-size:46px;line-height:1.05;margin:16px 0 8px}h1 span{color:#facc15}
+.sub{color:#c7d2fe;font-size:18px;margin:0 0 26px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:24px;backdrop-filter:blur(8px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid rgba(255,255,255,.2);background:transparent;color:#e0e7ff;padding:11px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.tab.on{background:#facc15;color:#111827;border-color:#facc15}
+label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;margin:14px 0 7px;font-weight:800}
+input{width:100%;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font-size:20px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button.go{margin-top:20px;width:100%;padding:17px;border:0;border-radius:15px;background:linear-gradient(90deg,#facc15,#fb923c);color:#111827;font-size:19px;font-weight:900;cursor:pointer}
+.examples{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.ex{cursor:pointer;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);color:#e0e7ff;border-radius:999px;padding:8px 13px;font-family:ui-monospace,monospace}
+#out{margin-top:22px;display:none}
+.result{font-size:30px;font-weight:900;color:#fde68a;word-break:break-word;font-family:ui-monospace,monospace}
+.steps li{margin:8px 0;color:#dbeafe;line-height:1.5}
+.foot{color:#94a3b8;margin-top:26px;font-size:14px}
+@media(max-width:640px){h1{font-size:34px}.row{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<span class="badge">∫ CALCULUS CALCULATOR</span>
+<h1>Integrals &amp; differential<br>equations, <span>solved.</span></h1>
+<p class="sub">Type an expression, get the answer with steps. Built by Isaac Ochagwu Ijachi.</p>
+<div class="card">
+<div class="tabs" id="tabs">
+<button class="tab on" data-m="integral">∫ Indefinite integral</button>
+<button class="tab" data-m="definite">∫ Definite integral</button>
+<button class="tab" data-m="derivative">d/dx Derivative</button>
+<button class="tab" data-m="ode">y′ Differential equation</button>
+</div>
+<label id="exprLabel">Expression in x</label>
+<input id="expr" value="x**2 * sin(x)" spellcheck="false">
+<div class="row" id="bounds" style="display:none">
+<div><label>Lower limit</label><input id="lower" value="0"></div>
+<div><label>Upper limit</label><input id="upper" value="pi"></div>
+</div>
+<button class="go" id="go">Solve →</button>
+<div class="examples" id="examples"></div>
+<div id="out"></div>
+</div>
+<p class="foot">Syntax: <b>x**2</b> for x² · <b>sin(x), cos(x), exp(x), log(x), sqrt(x)</b> · ODEs like <b>y' + 2*y = exp(x)</b> or <b>y'' - y = 0</b></p>
+</div>
+<script>
+let mode='integral';
+const EX={integral:['x**2 * sin(x)','exp(3*x)','1/(1+x**2)','x*log(x)'],
+definite:['sin(x)','x**3','exp(-x)'],derivative:['x**3 + 2*x','sin(x)*exp(x)','log(x**2+1)'],
+ode:["y' + 2*y = exp(x)","y'' - y = 0","y' = x*y"]};
+const $=id=>document.getElementById(id);
+function renderEx(){$('examples').innerHTML=EX[mode].map(e=>`<span class="ex">${e}</span>`).join('');
+document.querySelectorAll('.ex').forEach(el=>el.onclick=()=>{$('expr').value=el.textContent;solve();});}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+mode=t.dataset.m;$('bounds').style.display=mode==='definite'?'grid':'none';
+$('exprLabel').textContent=mode==='ode'?'Differential equation (use y\', y\'\')':'Expression in x';
+$('expr').value=EX[mode][0];renderEx();});
+async function solve(){
+$('out').style.display='block';$('out').innerHTML='<p>Solving…</p>';
+const r=await fetch('/solve',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({mode,expr:$('expr').value,lower:$('lower').value,upper:$('upper').value})});
+const d=await r.json();
+$('out').innerHTML=d.ok?`<label>${d.title} — answer</label><div class="result">${d.result}</div>
+<label>Steps</label><ol class="steps">${d.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+<p class="foot">Check: ${d.check}</p>`:`<p style="color:#fca5a5">⚠️ ${d.error}</p>`;}
+$('go').onclick=solve;$('expr').addEventListener('keydown',e=>{if(e.key==='Enter')solve();});
+renderEx();
+</script></body></html>
