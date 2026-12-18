@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus Calculator — Integrals & Differential Equations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1000px 600px at 15% 0%,#312e81,transparent),radial-gradient(900px 500px at 90% 100%,#0f766e,transparent),#0b1020;color:#eef2ff;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:36px 20px 60px}
+.badge{display:inline-block;background:#facc15;color:#111827;font-weight:800;padding:6px 12px;border-radius:999px;font-size:13px}
+h1{font-size:46px;line-height:1.05;margin:16px 0 8px}h1 span{color:#facc15}
+.sub{color:#c7d2fe;font-size:18px;margin:0 0 26px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:24px;backdrop-filter:blur(8px);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid rgba(255,255,255,.2);background:transparent;color:#e0e7ff;padding:11px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.tab.on{background:#facc15;color:#111827;border-color:#facc15}
+label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a5b4fc;margin:14px 0 7px;font-weight:800}
+input{width:100%;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#fff;font-size:20px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button.go{margin-top:20px;width:100%;padding:17px;border:0;border-radius:15px;background:linear-gradient(90deg,#facc15,#fb923c);color:#111827;font-size:19px;font-weight:900;cursor:pointer}
+.examples{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.ex{cursor:pointer;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.15);color:#e0e7ff;border-radius:999px;padding:8px 13px;font-family:ui-monospace,monospace}
+#out{margin-top:22px;display:none}
+.result{font-size:30px;font-weight:900;color:#fde68a;word-break:break-word;font-family:ui-monospace,monospace}
+.steps li{margin:8px 0;color:#dbeafe;line-height:1.5}
+.foot{color:#94a3b8;margin-top:26px;font-size:14px}
+@media(max-width:640px){h1{font-size:34px}.row{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<span class="badge">∫ CALCULUS CALCULATOR</span>
+<h1>Integrals &amp; differential<br>equations, <span>solved.</span></h1>
+<p class="sub">Type an expression, get the answer with steps. Built by Isaac Ochagwu Ijachi. Works fully offline.</p>
+<div class="card">
+<div class="tabs" id="tabs">
+<button class="tab on" data-m="integral">∫ Indefinite integral</button>
+<button class="tab" data-m="definite">∫ Definite integral</button>
+<button class="tab" data-m="derivative">d/dx Derivative</button>
+<button class="tab" data-m="ode">y′ Differential equation</button>
+</div>
+<label id="exprLabel">Expression in x</label>
+<input id="expr" value="x**2 * sin(x)" spellcheck="false">
+<div class="row" id="bounds" style="display:none">
+<div><label>Lower limit</label><input id="lower" value="0"></div>
+<div><label>Upper limit</label><input id="upper" value="pi"></div>
+</div>
+<button class="go" id="go">Solve →</button>
+<div class="examples" id="examples"></div>
+<div id="out"></div>
+</div>
+<p class="foot">Syntax: <b>x**2</b> for x² · <b>sin(x), cos(x), exp(x), log(x), sqrt(x)</b> · ODEs like <b>y' + 2*y = exp(x)</b> or <b>y'' - y = 0</b></p>
+</div>
+<script>
+let mode='integral';
+const EX={integral:['x**2 * sin(x)','exp(3*x)','1/(1+x**2)','x*log(x)'],
+definite:['sin(x)','x**3','exp(-x)'],derivative:['x**3 + 2*x','sin(x)*exp(x)','log(x**2+1)'],
+ode:["y' + 2*y = exp(x)","y'' - y = 0","y' = x*y"]};
+const $=id=>document.getElementById(id);
+function renderEx(){$('examples').innerHTML=EX[mode].map(e=>`<span class="ex">${e}</span>`).join('');
+document.querySelectorAll('.ex').forEach(el=>el.onclick=()=>{$('expr').value=el.textContent;solve();});}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
+mode=t.dataset.m;$('bounds').style.display=mode==='definite'?'grid':'none';
+$('exprLabel').textContent=mode==='ode'?'Differential equation (use y\', y\'\')':'Expression in x';
+$('expr').value=EX[mode][0];renderEx();});
+function solve(){
+$('out').style.display='block';
+try{const d=solveOffline(mode,$('expr').value,$('lower').value,$('upper').value);
+$('out').innerHTML=`<label>${d.title} — answer</label><div class="result">${d.result}</div>
+<label>Steps</label><ol class="steps">${d.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+<p class="foot">Check: ${d.check}</p>`;}
+catch(err){$('out').innerHTML=`<p style="color:#fca5a5">⚠️ ${err.message}</p>`;}}
+$('go').onclick=solve;$('expr').addEventListener('keydown',e=>{if(e.key==='Enter')solve();});
+renderEx();
+</script>
+<script src="nerdamer.js"></script>
+<script>
+function clean(e){return e.replace(/\*\*/g,'^').trim();}
+function coef(s){if(s==='+'||s===''||s===undefined)return 1;if(s==='-')return -1;return parseFloat(s);}
+function odeSolve(raw){
+ const e=raw.replace(/\s+/g,'');
+ let m;
+ // y'' + a*y' + b*y = 0  (constant coeff)
+ m=e.match(/^y''([+-]\d*\.?\d*)\*?y'([+-]\d*\.?\d*)\*?y=0$/);
+ if(m){const a=coef(m[1]),b=coef(m[2]);const d=a*a-4*b;
+  if(d>0){const r1=(-a+Math.sqrt(d))/2,r2=(-a-Math.sqrt(d))/2;return `y(x) = C1*exp(${r1}*x) + C2*exp(${r2}*x)`;}
+  if(d===0){const r=-a/2;return `y(x) = (C1 + C2*x)*exp(${r}*x)`;}
+  const al=-a/2,be=Math.sqrt(-d)/2;return `y(x) = exp(${al}*x)*(C1*cos(${be}*x) + C2*sin(${be}*x))`;}
+ m=e.match(/^y''([+-]\d*\.?\d*)\*?y=0$/);
+ if(m){const b=coef(m[1]); if(b<0){const r=Math.sqrt(-b);return `y(x) = C1*exp(${r}*x) + C2*exp(${-r}*x)`;}
+  const r=Math.sqrt(b);return `y(x) = C1*cos(${r}*x) + C2*sin(${r}*x)`;}
+ // y' + a*y = exp(b*x) / constant / sin cos
+ m=e.match(/^y'([+-]\d*\.?\d*)\*?y=(.+)$/);
+ if(m){const a=coef(m[1]);const rhs=m[2];
+  let mm=rhs.match(/^exp\(([+-]?\d*\.?\d*)\*?x\)$/);
+  if(mm){const b=parseFloat(mm[1]||'1'); if(Math.abs(a+b)>1e-9) return `y(x) = C1*exp(${-a}*x) + exp(${b}*x)/${a+b}`;
+   return `y(x) = C1*exp(${-a}*x) + x*exp(${b}*x)`;}
+  if(/^[+-]?\d*\.?\d*$/.test(rhs)){const c=parseFloat(rhs);return a!==0?`y(x) = C1*exp(${-a}*x) + ${c/a}`:`y(x) = ${c}*x + C1`;}
+  return `y(x) = exp(${-a}*x)*(C1 + integral(exp(${a}*x)*(${rhs}), x))  [integrating factor form]`;}
+ m=e.match(/^y'=([+-]?\d*\.?\d*)\*?x\*y$/);
+ if(m){const k=parseFloat(m[1]||'1');return `y(x) = C1*exp(${k/2}*x^2)`;}
+ m=e.match(/^y'=([+-]?\d*\.?\d*)\*?y$/);
+ if(m){const k=parseFloat(m[1]||'1');return `y(x) = C1*exp(${k}*x)`;}
+ throw new Error("ODE form not supported offline yet. Try y' + 2*y = exp(x), y'' - y = 0, or y' = x*y.");
+}
+function solveOffline(mode,expr,lower,upper){
+ const e=clean(expr); if(!e) throw new Error('Enter an expression first.');
+ if(mode==='integral'){const r=nerdamer(`integrate(${e},x)`).toString();
+   return {title:'Indefinite integral',result:r+' + C',steps:['Identify the integrand (variable x).','Apply standard integration rules (power, trig, exponential, substitution/parts).','Add constant C. Check by differentiating.'],check:'Differentiate the answer to verify.'};}
+ if(mode==='definite'){const anti=nerdamer(`integrate(${e},x)`).toString();
+   const val=nerdamer(`defint(${e},x,${clean(lower||'0')},${clean(upper||'1')})`);
+   let num; try{num=val.evaluate().text('decimals',10);}catch(_){num=val.toString();}
+   return {title:'Definite integral',result:val.toString()+'  ≈ '+num,steps:[`Antiderivative F(x) = ${anti}`,'Fundamental Theorem: F(b) - F(a).',`Evaluate ${lower} to ${upper}.`],check:'Numeric value shown after ≈.'};}
+ if(mode==='derivative'){const r=nerdamer(`diff(${e},x)`).toString();
+   return {title:'Derivative',result:r,steps:['Differentiate term by term (power/product/quotient/chain rules).','Simplify.'],check:'—'};}
+ if(mode==='ode'){return {title:'Differential equation',result:odeSolve(expr),steps:['Classify order and type.','Solve homogeneous part, add particular solution if forced.','C1, C2 set by initial conditions.'],check:'Substitute back to verify.'};}
+ throw new Error('Unknown mode');
+}
+</script>
+</body></html>

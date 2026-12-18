@@ -1,0 +1,4 @@
+android/builds/
+android/obj/
+android/debug.keystore
+__pycache__/
