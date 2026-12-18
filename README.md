@@ -1,0 +1,22 @@
+# ∫ Calculus Calculator
+Advanced calculator that solves **indefinite & definite integrals, derivatives, and differential equations** with step-by-step guidance.
+
+![UI](screenshot.png)
+
+## Run
+```bash
+pip install sympy
+python3 app.py
+# open http://localhost:8765
+```
+## Examples
+- Integral: `x**2 * sin(x)` → `-x**2*cos(x) + 2*x*sin(x) + 2*cos(x) + C`
+- Definite: ∫₀^π sin(x) dx = `2`
+- ODE: `y' + 2*y = exp(x)` → `y(x) = C1*exp(-2*x) + exp(x)/3`
+- ODE: `y'' - y = 0` → `y(x) = C1*exp(-x) + C2*exp(x)`
+
+## Tests
+```bash
+python3 tests/test_solver.py
+```
+Built by **Isaac Ochagwu Ijachi** — part of the daily GitHub app builds. Roadmap: initial conditions solver, graph plotting, Android (Flutter) port toward Play Store.
