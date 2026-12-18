@@ -20,3 +20,6 @@ python3 app.py
 python3 tests/test_solver.py
 ```
 Built by **Isaac Ochagwu Ijachi** — part of the daily GitHub app builds. Roadmap: initial conditions solver, graph plotting, Android (Flutter) port toward Play Store.
+
+## Portfolio
+Part of Isaac Ochagwu Ijachi's daily app builds (Dec 2026): Python/SymPy solver, polished web UI, offline Android APK with embedded JS solver, automated tests.
