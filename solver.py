@@ -1,10 +1,11 @@
 """Symbolic calculus solver powered by SymPy.
 
-Supports indefinite/definite integrals, derivatives, and ordinary
+Supports indefinite/definite integrals, derivatives, limits, Taylor
+series, and ordinary
 differential equations (first/second order, homogeneous and forced).
 """
 from sympy import (
-    symbols, sympify, integrate, diff, dsolve, Function, Eq, latex, simplify, oo, pi, E
+    symbols, sympify, integrate, diff, dsolve, Function, Eq, latex, simplify, oo, pi, E, limit, series
 )
 
 x = symbols("x")
@@ -89,5 +90,43 @@ def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
                 "Combine with arbitrary constants C1, C2 (set by initial conditions).",
             ],
             "check": "Substitute back into the original equation to verify.",
+        }
+    if mode == "limit":
+        # lower field carries the point x -> a ("oo" / "-oo" allowed)
+        f = _parse(expr)
+        a = _parse(lower or "0")
+        result = limit(f, x, a)
+        return {
+            "title": f"Limit as x → {a}",
+            "input_latex": rf"\lim_{{x \to {latex(a)}}} {latex(f)}",
+            "result": str(simplify(result)),
+            "result_latex": latex(simplify(result)),
+            "steps": [
+                "Try direct substitution first.",
+                "If that gives 0/0 or ∞/∞, simplify / factor, or apply L'Hôpital's rule.",
+                "For x → ∞, compare the fastest-growing terms.",
+            ],
+            "check": "—",
+        }
+    if mode == "series":
+        # lower = centre a, upper = number of terms (order)
+        f = _parse(expr)
+        a = _parse(lower or "0")
+        try:
+            order = max(2, min(int(float(upper or 6)), 12))
+        except ValueError:
+            order = 6
+        result = series(f, x, a, order).removeO()
+        return {
+            "title": f"Taylor series about x = {a} (to x^{order - 1})",
+            "input_latex": latex(f),
+            "result": str(result),
+            "result_latex": latex(result),
+            "steps": [
+                f"Differentiate f repeatedly and evaluate each derivative at x = {a}.",
+                "Term k is f⁽ᵏ⁾(a) / k! · (x − a)ᵏ.",
+                f"Terms up to order {order - 1} are shown; higher terms are O(x^{order}).",
+            ],
+            "check": "—",
         }
     raise ValueError(f"Unknown mode: {mode}")

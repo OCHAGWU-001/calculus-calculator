@@ -25,7 +25,7 @@ button.go{margin-top:20px;width:100%;padding:17px;border:0;border-radius:15px;ba
 @media(max-width:640px){h1{font-size:34px}.row{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <span class="badge">∫ CALCULUS CALCULATOR</span>
-<h1>Integrals &amp; differential<br>equations, <span>solved.</span></h1>
+<h1>Integrals, limits &amp;<br>differential equations, <span>solved.</span></h1>
 <p class="sub">Type an expression, get the answer with steps. Built by Isaac Ochagwu Ijachi.</p>
 <div class="card">
 <div class="tabs" id="tabs">
@@ -33,12 +33,14 @@ button.go{margin-top:20px;width:100%;padding:17px;border:0;border-radius:15px;ba
 <button class="tab" data-m="definite">∫ Definite integral</button>
 <button class="tab" data-m="derivative">d/dx Derivative</button>
 <button class="tab" data-m="ode">y′ Differential equation</button>
+<button class="tab" data-m="limit">lim Limit</button>
+<button class="tab" data-m="series">Σ Taylor series</button>
 </div>
 <label id="exprLabel">Expression in x</label>
 <input id="expr" value="x**2 * sin(x)" spellcheck="false">
 <div class="row" id="bounds" style="display:none">
-<div><label>Lower limit</label><input id="lower" value="0"></div>
-<div><label>Upper limit</label><input id="upper" value="pi"></div>
+<div><label id="lowerLabel">Lower limit</label><input id="lower" value="0"></div>
+<div><label id="upperLabel">Upper limit</label><input id="upper" value="pi"></div>
 </div>
 <button class="go" id="go">Solve →</button>
 <div class="examples" id="examples"></div>
@@ -50,13 +52,17 @@ button.go{margin-top:20px;width:100%;padding:17px;border:0;border-radius:15px;ba
 let mode='integral';
 const EX={integral:['x**2 * sin(x)','exp(3*x)','1/(1+x**2)','x*log(x)'],
 definite:['sin(x)','x**3','exp(-x)'],derivative:['x**3 + 2*x','sin(x)*exp(x)','log(x**2+1)'],
-ode:["y' + 2*y = exp(x)","y'' - y = 0","y' = x*y"]};
+ode:["y' + 2*y = exp(x)","y'' - y = 0","y' = x*y"],limit:['sin(x)/x','(x**2-1)/(x-1)','(1+1/x)**x'],series:['exp(x)','sin(x)','1/(1-x)']};
 const $=id=>document.getElementById(id);
 function renderEx(){$('examples').innerHTML=EX[mode].map(e=>`<span class="ex">${e}</span>`).join('');
 document.querySelectorAll('.ex').forEach(el=>el.onclick=()=>{$('expr').value=el.textContent;solve();});}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
 document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');
-mode=t.dataset.m;$('bounds').style.display=mode==='definite'?'grid':'none';
+mode=t.dataset.m;$('bounds').style.display=['definite','limit','series'].includes(mode)?'grid':'none';
+$('lowerLabel').textContent=mode==='limit'?'x approaches':mode==='series'?'Centre a':'Lower limit';
+$('upperLabel').textContent=mode==='series'?'Terms (order)':'Upper limit';
+$('upper').disabled=mode==='limit';
+if(mode==='limit'){$('lower').value='0';} if(mode==='series'){$('lower').value='0';$('upper').value='6';} if(mode==='definite'){$('lower').value='0';$('upper').value='pi';}
 $('exprLabel').textContent=mode==='ode'?'Differential equation (use y\', y\'\')':'Expression in x';
 $('expr').value=EX[mode][0];renderEx();});
 async function solve(){

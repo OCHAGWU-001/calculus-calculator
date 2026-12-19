@@ -1,5 +1,5 @@
 # ∫ Calculus Calculator
-Advanced calculator that solves **indefinite & definite integrals, derivatives, and differential equations** with step-by-step guidance.
+Advanced calculator that solves **indefinite & definite integrals, derivatives, limits, Taylor series, and differential equations** with step-by-step guidance.
 
 ![UI](screenshot.png)
 
@@ -14,6 +14,8 @@ python3 app.py
 - Definite: ∫₀^π sin(x) dx = `2`
 - ODE: `y' + 2*y = exp(x)` → `y(x) = C1*exp(-2*x) + exp(x)/3`
 - ODE: `y'' - y = 0` → `y(x) = C1*exp(-x) + C2*exp(x)`
+- Limit: lim(x→0) sin(x)/x = `1`; lim(x→∞) (1+1/x)^x = `E`
+- Taylor: exp(x) about 0 → `1 + x + x**2/2 + x**3/6 + x**4/24 + …`
 
 ## Tests
 ```bash

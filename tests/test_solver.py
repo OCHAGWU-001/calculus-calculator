@@ -23,6 +23,16 @@ def test_ode_second_order():
     r = solve("ode", "y'' - y = 0")
     assert "C1" in r["result"] and "C2" in r["result"]
 
+def test_limit_sin_over_x():
+    assert solve("limit", "sin(x)/x", "0")["result"] == "1"
+
+def test_limit_at_infinity():
+    assert solve("limit", "(1+1/x)**x", "oo")["result"] == "E"
+
+def test_series_exp():
+    r = solve("series", "exp(x)", "0", "5")
+    assert "x**4/24" in r["result"] and "x**3/6" in r["result"]
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
