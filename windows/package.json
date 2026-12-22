@@ -1,0 +1,12 @@
+{
+  "name": "calculus-calculator-windows",
+  "version": "1.1.0",
+  "private": true,
+  "description": "OCHAGWU Calculus Calculator for Windows. Built by Isaac Ochagwu Ijachi.",
+  "scripts": {
+    "build": "bash build-windows.sh"
+  },
+  "devDependencies": {
+    "@neutralinojs/neu": "^11.8.0"
+  }
+}
