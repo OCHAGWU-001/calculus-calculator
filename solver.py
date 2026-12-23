@@ -20,6 +20,9 @@ def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
     expr = (expr or "").strip()
     if not expr:
         raise ValueError("Enter an expression first.")
+    # Blank/whitespace bounds fall back to each mode's default below.
+    lower = (lower or "").strip()
+    upper = (upper or "").strip()
     if mode == "integral":
         f = _parse(expr)
         result = integrate(f, x)
@@ -71,7 +74,9 @@ def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
         # User writes e.g.  y' + 2*y = exp(x)   or   y'' - y = 0
         import re
         text = expr.replace("y''", "Derivative(y(x), x, 2)").replace("y'", "Derivative(y(x), x)")
-        text = re.sub(r"(?<![A-Za-z(])y(?!\s*\()", "y(x)", text)
+        # Standalone y -> y(x), including inside exp(y)/(y); the lookbehind
+        # only excludes y that is part of a longer identifier (e.g. xy).
+        text = re.sub(r"(?<![A-Za-z0-9_])y(?!\s*\()", "y(x)", text)
         if "=" in text:
             lhs, rhs = text.split("=", 1)
         else:
@@ -114,7 +119,7 @@ def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
         a = _parse(lower or "0")
         try:
             order = max(2, min(int(float(upper or 6)), 12))
-        except ValueError:
+        except (ValueError, OverflowError):  # e.g. "abc", "inf"
             order = 6
         result = series(f, x, a, order).removeO()
         return {

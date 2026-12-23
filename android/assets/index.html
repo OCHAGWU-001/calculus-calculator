@@ -116,9 +116,10 @@ function solveOffline(mode,expr,lower,upper){
  if(mode==='integral'){const r=nerdamer(`integrate(${e},x)`).toString();
    return {title:'Indefinite integral',result:r+' + C',steps:['Identify the integrand (variable x).','Apply standard integration rules (power, trig, exponential, substitution/parts).','Add constant C. Check by differentiating.'],check:'Differentiate the answer to verify.'};}
  if(mode==='definite'){const anti=nerdamer(`integrate(${e},x)`).toString();
-   const val=nerdamer(`defint(${e},x,${clean(lower||'0')},${clean(upper||'1')})`);
+   const lo=clean(lower||'')||'0',hi=clean(upper||'')||'1'; // blank/whitespace bounds default, as in solver.py
+   const val=nerdamer(`defint(${e},x,${lo},${hi})`);
    let num; try{num=val.evaluate().text('decimals',10);}catch(_){num=val.toString();}
-   return {title:'Definite integral',result:val.toString()+'  ≈ '+num,steps:[`Antiderivative F(x) = ${anti}`,'Fundamental Theorem: F(b) - F(a).',`Evaluate ${lower} to ${upper}.`],check:'Numeric value shown after ≈.'};}
+   return {title:'Definite integral',result:val.toString()+'  ≈ '+num,steps:[`Antiderivative F(x) = ${anti}`,'Fundamental Theorem: F(b) - F(a).',`Evaluate ${lo} to ${hi}.`],check:'Numeric value shown after ≈.'};}
  if(mode==='derivative'){const r=nerdamer(`diff(${e},x)`).toString();
    return {title:'Derivative',result:r,steps:['Differentiate term by term (power/product/quotient/chain rules).','Simplify.'],check:'—'};}
  if(mode==='ode'){return {title:'Differential equation',result:odeSolve(expr),steps:['Classify order and type.','Solve homogeneous part, add particular solution if forced.','C1, C2 set by initial conditions.'],check:'Substitute back to verify.'};}
