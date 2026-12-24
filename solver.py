@@ -7,16 +7,26 @@ differential equations (first/second order, homogeneous and forced).
 from sympy import (
     symbols, sympify, integrate, diff, dsolve, Function, Eq, latex, simplify, oo, pi, E, limit, series
 )
+from sympy.parsing.sympy_parser import (
+    parse_expr, standard_transformations, implicit_multiplication_application, convert_xor,
+)
 
 x = symbols("x")
 y = Function("y")
+_TRANSFORMATIONS = standard_transformations + (
+    implicit_multiplication_application, convert_xor)
 
 
 def _parse(expr: str):
-    return sympify(expr, locals={"x": x, "pi": pi, "e": E, "E": E})
+    # Accept the way people actually type: uppercase X for the variable
+    # (it used to parse as a separate symbol, so d/dX silently gave 0),
+    # implicit multiplication (2x, 3(x+1), 2 sin(x)) and ^ for powers.
+    return parse_expr(expr, local_dict={"x": x, "X": x, "pi": pi, "e": E, "E": E},
+                      transformations=_TRANSFORMATIONS)
 
 
 def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
+    mode = (mode or "").strip().lower()
     expr = (expr or "").strip()
     if not expr:
         raise ValueError("Enter an expression first.")

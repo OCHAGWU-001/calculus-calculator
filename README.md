@@ -19,7 +19,7 @@ python3 app.py
 
 ## Tests
 ```bash
-python3 tests/test_solver.py   # 24 solver tests (incl. edge cases: blank
+python3 tests/test_solver.py   # 27 solver tests (incl. edge cases: blank
                                # bounds, series-order clamping, y in exp(y))
 node tests/test_seasonal.js    # 18 seasonal-theme tests
 ```

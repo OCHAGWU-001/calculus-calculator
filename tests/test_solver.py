@@ -99,6 +99,23 @@ def test_ode_y_inside_function():
 def test_ode_parenthesised_y():
     assert "C1*exp(-x)" in solve("ode", "y' + (y) = 0")["result"]
 
+def test_uppercase_x_is_the_variable():
+    # Regression: X parsed as a separate symbol, so d/dX silently gave 0
+    # and integrating X**2 gave X**2*x instead of x**3/3.
+    assert solve("derivative", "X**2")["result"] == "2*x"
+    assert solve("integral", "X**2")["result"] == "x**3/3 + C"
+
+def test_implicit_multiplication():
+    # The way people type: 2x, 3(x+1), 2 sin(x) used to be parse errors.
+    assert solve("derivative", "2x")["result"] == "2"
+    assert solve("derivative", "3(x+1)")["result"] == "3"
+    assert solve("integral", "2x")["result"] == "x**2 + C"
+    assert "2*cos(x)" in solve("derivative", "2 sin(x)")["result"]
+
+def test_mode_case_and_whitespace_tolerated():
+    assert solve(" Derivative ", "x**2")["result"] == "2*x"
+    assert solve("INTEGRAL", "x")["result"] == "x**2/2 + C"
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

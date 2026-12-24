@@ -83,7 +83,8 @@ renderEx();
 </script>
 <script src="nerdamer.js"></script>
 <script>
-function clean(e){return e.replace(/\*\*/g,'^').trim();}
+function clean(e){return e.replace(/\*\*/g,'^').replace(/\bX\b/g,'x')
+ .replace(/(\d)(x|\()/g,'$1*$2').replace(/\)\(/g,')*(').trim();}
 function coef(s){if(s==='+'||s===''||s===undefined)return 1;if(s==='-')return -1;return parseFloat(s);}
 function odeSolve(raw){
  const e=raw.replace(/\s+/g,'');
