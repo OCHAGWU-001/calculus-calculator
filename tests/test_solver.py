@@ -116,6 +116,15 @@ def test_mode_case_and_whitespace_tolerated():
     assert solve(" Derivative ", "x**2")["result"] == "2*x"
     assert solve("INTEGRAL", "x")["result"] == "x**2/2 + C"
 
+def test_inf_spellings_mean_infinity():
+    # Regression: "inf"/"infinity" parsed as i*n*f (implicit multiplication),
+    # so these silently returned nonsense instead of the limit/integral.
+    assert solve("limit", "1/x", "inf")["result"] == "0"
+    assert solve("limit", "exp(x)", "-inf")["result"] == "0"
+    assert solve("limit", "sin(x)/x", "infinity")["result"] == "0"
+    assert solve("definite", "exp(-x)", "0", "inf")["result"] == "1"
+    assert solve("definite", "exp(-x)", "0", "infinity")["result"] == "1"
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

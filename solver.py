@@ -21,7 +21,10 @@ def _parse(expr: str):
     # Accept the way people actually type: uppercase X for the variable
     # (it used to parse as a separate symbol, so d/dX silently gave 0),
     # implicit multiplication (2x, 3(x+1), 2 sin(x)) and ^ for powers.
-    return parse_expr(expr, local_dict={"x": x, "X": x, "pi": pi, "e": E, "E": E},
+    # "inf"/"infinity" must map to oo too: unmapped, implicit multiplication
+    # split them into i*n*f, so limit 1/x at "inf" silently gave 1/(f*i*n).
+    return parse_expr(expr, local_dict={"x": x, "X": x, "pi": pi, "e": E, "E": E,
+                                        "oo": oo, "inf": oo, "infinity": oo},
                       transformations=_TRANSFORMATIONS)
 
 
@@ -91,8 +94,8 @@ def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
             lhs, rhs = text.split("=", 1)
         else:
             lhs, rhs = text, "0"
-        eq = Eq(sympify(lhs, locals={"x": x, "y": y, "pi": pi, "e": E}),
-                sympify(rhs, locals={"x": x, "y": y, "pi": pi, "e": E}))
+        eq = Eq(sympify(lhs, locals={"x": x, "y": y, "pi": pi, "e": E, "oo": oo, "inf": oo}),
+                sympify(rhs, locals={"x": x, "y": y, "pi": pi, "e": E, "oo": oo, "inf": oo}))
         sol = dsolve(eq, y(x))
         return {
             "title": "Differential equation",
