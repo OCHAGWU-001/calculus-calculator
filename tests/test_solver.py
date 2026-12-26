@@ -125,6 +125,18 @@ def test_inf_spellings_mean_infinity():
     assert solve("definite", "exp(-x)", "0", "inf")["result"] == "1"
     assert solve("definite", "exp(-x)", "0", "infinity")["result"] == "1"
 
+def test_unicode_math_input():
+    # Regression (26 Dec 2026): x² was a parse error; π, × and − silently
+    # parsed as separate symbols, so d/dx of 2×x gave 2*× instead of 2.
+    assert solve("derivative", "x²")["result"] == "2*x"
+    assert solve("derivative", "x⁻¹")["result"] == "-1/x**2"
+    assert solve("derivative", "2×x")["result"] == "2"
+    assert solve("derivative", "−x")["result"] == "-1"
+    assert solve("integral", "π*x")["result"] == "pi*x**2/2 + C"
+    assert solve("derivative", "x÷2")["result"] == "1/2"
+    assert "C1*exp(-x)" in solve("ode", "y' + y = 0")["result"]
+    assert "C1*exp(2*x)" in solve("ode", "y' − 2×y = 0")["result"]
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):

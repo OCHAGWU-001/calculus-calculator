@@ -17,14 +17,29 @@ _TRANSFORMATIONS = standard_transformations + (
     implicit_multiplication_application, convert_xor)
 
 
+_SUPERSCRIPTS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻", "0123456789-")
+
+
+def _normalize(expr: str) -> str:
+    # Unicode typed/pasted from notes and web pages: x² used to be a parse
+    # error, while π, × and − silently parsed as separate symbols, giving
+    # wrong answers (d/dx of 2×x returned 2*× instead of 2).
+    import re
+    expr = (expr.replace("−", "-").replace("×", "*")
+            .replace("÷", "/").replace("π", "pi"))
+    return re.sub(r"[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+",
+                  lambda m: f"**({m.group().translate(_SUPERSCRIPTS)})", expr)
+
+
 def _parse(expr: str):
     # Accept the way people actually type: uppercase X for the variable
     # (it used to parse as a separate symbol, so d/dX silently gave 0),
     # implicit multiplication (2x, 3(x+1), 2 sin(x)) and ^ for powers.
     # "inf"/"infinity" must map to oo too: unmapped, implicit multiplication
     # split them into i*n*f, so limit 1/x at "inf" silently gave 1/(f*i*n).
-    return parse_expr(expr, local_dict={"x": x, "X": x, "pi": pi, "e": E, "E": E,
-                                        "oo": oo, "inf": oo, "infinity": oo},
+    return parse_expr(_normalize(expr),
+                      local_dict={"x": x, "X": x, "pi": pi, "e": E, "E": E,
+                                  "oo": oo, "inf": oo, "infinity": oo},
                       transformations=_TRANSFORMATIONS)
 
 
@@ -86,7 +101,7 @@ def solve(mode: str, expr: str, lower: str = "", upper: str = "") -> dict:
     if mode == "ode":
         # User writes e.g.  y' + 2*y = exp(x)   or   y'' - y = 0
         import re
-        text = expr.replace("y''", "Derivative(y(x), x, 2)").replace("y'", "Derivative(y(x), x)")
+        text = _normalize(expr).replace("y''", "Derivative(y(x), x, 2)").replace("y'", "Derivative(y(x), x)")
         # Standalone y -> y(x), including inside exp(y)/(y); the lookbehind
         # only excludes y that is part of a longer identifier (e.g. xy).
         text = re.sub(r"(?<![A-Za-z0-9_])y(?!\s*\()", "y(x)", text)
